@@ -1,10 +1,7 @@
 package guru.springframework.springaiintro.services;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import guru.springframework.springaiintro.model.Answer;
-import guru.springframework.springaiintro.model.GetCapitalRequest;
-import guru.springframework.springaiintro.model.GetCapitalResponse;
-import guru.springframework.springaiintro.model.Question;
+import guru.springframework.springaiintro.model.*;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.Prompt;
@@ -58,6 +55,20 @@ public class OpenAIServiceImpl implements OpenAIService {
                 "format", format));
 
         ChatResponse response = chatModel.call(prompt);
+
+        return converter.convert(Objects.requireNonNull(response.getResult().getOutput().getText()));
+    }
+
+    @Override
+    public GetCapitalInfoResponse getCapitalInfo(GetCapitalRequest getCapitalRequest) {
+        final BeanOutputConverter<GetCapitalInfoResponse> converter = new BeanOutputConverter<>(GetCapitalInfoResponse.class);
+        final String format = converter.getFormat();
+        final PromptTemplate promptTemplate = new PromptTemplate(getCapitalPrompt);
+        final Prompt prompt = promptTemplate.create(Map.of(
+                "stateOrCountry", getCapitalRequest.stateOrCountry(),
+                "format", format)
+        );
+        final ChatResponse response = chatModel.call(prompt);
 
         return converter.convert(Objects.requireNonNull(response.getResult().getOutput().getText()));
     }
